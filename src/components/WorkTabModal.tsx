@@ -57,7 +57,7 @@ export const WorkTabModal: React.FC<WorkTabModalProps> = ({ engine, onClose }) =
               <span>工作分配面板 (Work Priorities)</span>
             </div>
             <div className="text-xs text-slate-400 mt-0.5">
-              RimWorld 核心系統：殖民者依照數字優先級（1 最高，4 最低）從左至右自動尋路執行任務。
+              核心系統：殖民者依照數字優先級（1 最高，4 最低）從左至右自動尋路執行任務。
             </div>
           </div>
           <button

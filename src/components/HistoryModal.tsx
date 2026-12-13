@@ -18,7 +18,7 @@ export const HistoryModal: React.FC<HistoryModalProps> = ({ letters, onClose, on
               <span>殖民地事件歷史日誌 (Colony Event Log)</span>
             </div>
             <div className="text-xs text-slate-400 mt-0.5">
-              邊緣世界故事生成器（Storyteller）在此記錄所有發生的重大危機、驚喜與突發事件。
+              邊陲故事生成器（Storyteller）在此記錄所有發生的重大危機、驚喜與突發事件。
             </div>
           </div>
           <button

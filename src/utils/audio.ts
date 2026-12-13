@@ -1,4 +1,4 @@
-// Web Audio API Synthesizer for RimWorld Colony Simulator
+// Web Audio API Synthesizer for Frontier Colony
 class SoundEngine {
   private ctx: AudioContext | null = null;
   public isMuted = false;

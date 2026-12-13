@@ -1,6 +1,5 @@
 {
-  "name": "RimWorld Colony Simulator",
-  "description": "A deep grid-based colony simulation game featuring indirect AI control, work priorities, construction blueprints, needs, and story events.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "name": "邊陲殖民地 Frontier Colony",
+  "description": "原創殖民地模擬：殖民者工作優先級、心情與需求、事件說書人、建造、研究與突發危機。",
+  "requestFramePermissions": []
 }

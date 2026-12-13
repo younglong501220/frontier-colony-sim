@@ -76,7 +76,7 @@ export function findPath(
 
     closedSet.add(currKey);
 
-    // 4 cardinal directions (reliable RimWorld pathing)
+    // 4 cardinal directions (reliable pathing)
     const dirs: Point[] = [
       { x: 0, y: -1 },
       { x: 0, y: 1 },
