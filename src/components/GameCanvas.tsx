@@ -865,6 +865,104 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     }));
   };
 
+  // ---- 觸控操作（手機／平板）----
+  // 「選取」工具：單指點一下選取、拖曳平移地圖；其他規劃工具：單指拖曳框選。
+  // 任何工具：雙指拖曳平移、雙指捏合縮放。
+  const touchHandlersRef = useRef({ handleMouseDown, handleMouseMove, handleMouseUp, activeTool, camera });
+  touchHandlersRef.current = { handleMouseDown, handleMouseMove, handleMouseUp, activeTool, camera };
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    type Pt = { x: number; y: number };
+    let start: Pt | null = null;
+    let panning = false;
+    let pinch: { mid: Pt; dist: number; cam: { x: number; y: number; zoom: number } } | null = null;
+    let multi = false;
+    const fake = (x: number, y: number, button = 0) =>
+      ({ button, clientX: x, clientY: y, preventDefault() {} }) as unknown as React.MouseEvent<HTMLCanvasElement>;
+    const mid = (t: TouchList): Pt => ({ x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 });
+    const dist = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+
+    const onStart = (e: TouchEvent) => {
+      e.preventDefault();
+      const h = touchHandlersRef.current;
+      if (e.touches.length >= 2) {
+        multi = true;
+        isBoxSelecting.current = false;
+        boxStartTile.current = null;
+        boxCurrentTile.current = null;
+        pinch = { mid: mid(e.touches), dist: dist(e.touches), cam: { ...h.camera } };
+        return;
+      }
+      if (multi) return;
+      const t = e.touches[0];
+      start = { x: t.clientX, y: t.clientY };
+      panning = false;
+      if (h.activeTool !== 'select') h.handleMouseDown(fake(t.clientX, t.clientY));
+      else cameraStartPos.current = { x: h.camera.x, y: h.camera.y };
+    };
+    const onMove = (e: TouchEvent) => {
+      e.preventDefault();
+      const h = touchHandlersRef.current;
+      if (pinch && e.touches.length >= 2) {
+        const m = mid(e.touches);
+        const z = Math.max(0.5, Math.min(2.5, pinch.cam.zoom * (dist(e.touches) / Math.max(1, pinch.dist))));
+        setCamera((prev) => ({
+          ...prev,
+          zoom: z,
+          x: pinch!.cam.x - (m.x - pinch!.mid.x) / z,
+          y: pinch!.cam.y - (m.y - pinch!.mid.y) / z,
+        }));
+        return;
+      }
+      if (multi || !start) return;
+      const t = e.touches[0];
+      if (h.activeTool === 'select') {
+        if (!panning && Math.hypot(t.clientX - start.x, t.clientY - start.y) > 8) panning = true;
+        if (panning) {
+          setCamera((prev) => ({
+            ...prev,
+            x: cameraStartPos.current.x - (t.clientX - start!.x) / prev.zoom,
+            y: cameraStartPos.current.y - (t.clientY - start!.y) / prev.zoom,
+          }));
+        }
+      } else {
+        h.handleMouseMove(fake(t.clientX, t.clientY));
+      }
+    };
+    const onEnd = (e: TouchEvent) => {
+      e.preventDefault();
+      const h = touchHandlersRef.current;
+      if (e.touches.length === 0) {
+        if (!multi && start) {
+          const t = e.changedTouches[0];
+          if (h.activeTool === 'select') {
+            if (!panning) h.handleMouseDown(fake(start.x, start.y));
+          } else {
+            h.handleMouseMove(fake(t.clientX, t.clientY));
+            h.handleMouseUp(fake(t.clientX, t.clientY));
+          }
+        }
+        start = null;
+        panning = false;
+        pinch = null;
+        multi = false;
+      } else if (e.touches.length < 2) {
+        pinch = null;
+      }
+    };
+    canvas.addEventListener('touchstart', onStart, { passive: false });
+    canvas.addEventListener('touchmove', onMove, { passive: false });
+    canvas.addEventListener('touchend', onEnd, { passive: false });
+    canvas.addEventListener('touchcancel', onEnd, { passive: false });
+    return () => {
+      canvas.removeEventListener('touchstart', onStart);
+      canvas.removeEventListener('touchmove', onMove);
+      canvas.removeEventListener('touchend', onEnd);
+      canvas.removeEventListener('touchcancel', onEnd);
+    };
+  }, []);
+
   // Keyboard navigation (WASD or Arrow keys)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -887,7 +985,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     <div className="relative w-full h-full overflow-hidden bg-slate-950">
       <canvas
         ref={canvasRef}
-        className="w-full h-full block cursor-crosshair"
+        className="w-full h-full block cursor-crosshair touch-none"
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
@@ -940,8 +1038,8 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         </button>
       </div>
 
-      {/* Key Tips Overlay */}
-      <div className="absolute bottom-2 left-4 text-[11px] text-slate-400 bg-slate-900/80 px-2.5 py-1 rounded border border-slate-800 backdrop-blur-sm pointer-events-none">
+      {/* Key Tips Overlay（鍵盤滑鼠說明，觸控裝置上隱藏） */}
+      <div className="fc-kb-hint absolute bottom-2 left-4 text-[11px] text-slate-400 bg-slate-900/80 px-2.5 py-1 rounded border border-slate-800 backdrop-blur-sm pointer-events-none">
         WASD/方向鍵平移視角 · 滑鼠滾輪縮放 · 右鍵拖曳視角 / 徵召右鍵指令 · 框選快速規劃
       </div>
     </div>

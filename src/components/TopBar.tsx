@@ -35,8 +35,8 @@ export const TopBar: React.FC<TopBarProps> = ({
 
   return (
     <header className="min-h-14 py-1 sm:py-0 bg-slate-900 border-b border-slate-800 px-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 select-none shrink-0 z-20">
-      {/* Zone 1: Colony Brand Title & Resources */}
-      <div className="flex items-center gap-5">
+      {/* Zone 1: Colony Brand Title & Resources（手機橫放時隱藏，讓頂部列縮成一排、地圖更大） */}
+      <div className="fc-brand flex items-center gap-5">
         <div className="flex items-center gap-2">
           <span className="text-sm font-bold tracking-tight text-slate-100 flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>

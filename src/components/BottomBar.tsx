@@ -30,7 +30,7 @@ export const BottomBar: React.FC<BottomBarProps> = ({
   const [architectCategory, setArchitectCategory] = useState<'orders' | 'structure' | 'furniture' | 'production' | 'zone'>('orders');
 
   return (
-    <div className="bg-slate-900 border-t border-slate-800 flex flex-col z-20 shrink-0">
+    <div className="fc-bar bg-slate-900 border-t border-slate-800 flex flex-col z-20 shrink-0">
       {/* Sub-menu panel for Architect tool choices */}
       {activeMainTab === 'architect' && (
         <div className="bg-slate-950/90 border-b border-slate-800/80 p-2.5 flex items-center justify-between text-xs overflow-x-auto gap-3">
@@ -374,8 +374,9 @@ export const BottomBar: React.FC<BottomBarProps> = ({
       )}
 
       {/* Main Bottom Tabs: Architect, Work, Research, History */}
-      <div className="h-11 px-4 flex items-center justify-between">
-        <div className="flex items-center gap-1.5">
+      <div className="h-11 px-2 sm:px-4 flex items-center justify-between">
+        {/* 手機上分頁鈕超出寬度時可左右滑動 */}
+        <div className="flex items-center gap-1.5 overflow-x-auto min-w-0">
           <button
             onClick={() => onSetActiveMainTab('architect')}
             className={`px-4 py-2 text-xs font-semibold rounded-t-md transition-colors flex items-center gap-2 ${

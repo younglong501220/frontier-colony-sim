@@ -1,1 +1,7 @@
 @import "tailwindcss";
+
+/* 觸控裝置不顯示鍵盤滑鼠說明（手機上改用：單指拖曳平移、雙指捏合縮放） */
+@media (pointer: coarse) { .fc-kb-hint { display: none !important; } }
+/* 底部工具列：按鈕不換行、不擠壓，超出寬度時整列左右滑動（手機上原本會擠成直排文字） */
+.fc-bar button { white-space: nowrap; flex-shrink: 0; }
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) { .fc-brand { display: none !important; } }
