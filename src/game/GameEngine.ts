@@ -77,6 +77,35 @@ export class ColonyGameEngine {
     this.calculateRoomTemperatures();
   }
 
+  // ==================== 存檔 ====================
+  private static readonly SAVE_FIELDS = [
+    'terrain', 'naturalFeatures', 'buildings', 'designations', 'items', 'zones', 'rooms', 'hostileAnimals',
+    'letters', 'researchProjects', 'activeResearchId', 'tickCount', 'gameHour', 'dayCount', 'baseTemperature',
+    'outdoorTemperature', 'temperature', 'temperatureGrid', 'weather', 'weatherDuration', 'nextIncidentTick',
+  ] as const;
+
+  /** 整個殖民地的存檔資料（地圖、建築、藍圖、物品、區域、殖民者、研究、時間與天氣） */
+  public toSaveData(): Record<string, unknown> {
+    const data: Record<string, unknown> = { v: 1, mapWidth: this.mapWidth, mapHeight: this.mapHeight };
+    const self = this as unknown as Record<string, unknown>;
+    ColonyGameEngine.SAVE_FIELDS.forEach((f) => { data[f] = self[f]; });
+    data.blueprints = Array.from(this.blueprints.entries());
+    data.pawns = this.pawns;
+    return data;
+  }
+
+  /** 讀取存檔；格式或地圖大小不符時回傳 false，維持新殖民地 */
+  public applySaveData(data: Record<string, unknown> | null): boolean {
+    if (!data || data.v !== 1 || data.mapWidth !== this.mapWidth || data.mapHeight !== this.mapHeight) return false;
+    if (!Array.isArray(data.pawns) || !Array.isArray(data.terrain)) return false;
+    const self = this as unknown as Record<string, unknown>;
+    ColonyGameEngine.SAVE_FIELDS.forEach((f) => { if (f in data) self[f] = data[f]; });
+    this.blueprints = new Map(data.blueprints as [string, Blueprint][]);
+    this.pawns = (data.pawns as Partial<Pawn>[]).map((p) => new Pawn(p));
+    this.notify();
+    return true;
+  }
+
   public setChangeListener(fn: () => void) {
     this.onStateChange = fn;
   }

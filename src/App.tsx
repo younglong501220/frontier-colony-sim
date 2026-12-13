@@ -11,13 +11,33 @@ import { WorkTabModal } from './components/WorkTabModal';
 import { ColonyGameEngine } from './game/GameEngine';
 import { BuildingType, CropType, Letter } from './types/game';
 import { sounds } from './utils/audio';
+import { readSave, writeSave, clearSave, startAutoSave, showSaveToast } from './saveGame';
+
+const SAVE_KEY = 'frontier-colony-sim-save-v1';
+let savingDisabled = false; // 開新殖民地時停止存檔，避免重新載入前又把舊進度寫回去
 
 export default function App() {
   const engineRef = useRef<ColonyGameEngine | null>(null);
   if (!engineRef.current) {
     engineRef.current = new ColonyGameEngine();
+    if (engineRef.current.applySaveData(readSave(SAVE_KEY))) {
+      showSaveToast(`已讀取上次的殖民地（第 ${engineRef.current.dayCount} 天）`);
+    }
   }
   const engine = engineRef.current;
+
+  // 自動存檔：每 10 秒、切到背景或關閉分頁時
+  useEffect(() => startAutoSave(() => {
+    if (engineRef.current && !savingDisabled) writeSave(SAVE_KEY, engineRef.current.toSaveData());
+  }, 10000), []);
+
+  // 開新殖民地：清除存檔後重新載入
+  const handleNewColony = () => {
+    if (!window.confirm('確定要放棄目前的殖民地、重新開始嗎？存檔會被清除。')) return;
+    savingDisabled = true;
+    clearSave(SAVE_KEY);
+    window.location.reload();
+  };
 
   // React state for triggers and selections
   const [, setTickState] = useState(0);
@@ -145,6 +165,7 @@ export default function App() {
         onSelectPawn={handleSelectPawn}
         isMuted={isMuted}
         onToggleMute={handleToggleMute}
+        onNewColony={handleNewColony}
       />
 
       {/* Center Main Game Area */}

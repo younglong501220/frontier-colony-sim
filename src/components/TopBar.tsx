@@ -11,6 +11,7 @@ interface TopBarProps {
   onSelectPawn: (pawnId: string) => void;
   isMuted: boolean;
   onToggleMute: () => void;
+  onNewColony?: () => void;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
@@ -21,6 +22,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   onSelectPawn,
   isMuted,
   onToggleMute,
+  onNewColony,
 }) => {
   const wood = engine.getTotalResource('wood');
   const steel = engine.getTotalResource('steel');
@@ -198,6 +200,17 @@ export const TopBar: React.FC<TopBarProps> = ({
         >
           {isMuted ? '🔇' : '🔊'}
         </button>
+
+        {/* 開新殖民地（清除存檔） */}
+        {onNewColony && (
+          <button
+            onClick={onNewColony}
+            className="p-1.5 text-slate-400 hover:text-slate-200 bg-slate-950 border border-slate-800 rounded-md text-xs transition-colors"
+            title="開新殖民地（清除存檔）"
+          >
+            🔄
+          </button>
+        )}
       </div>
     </header>
   );
