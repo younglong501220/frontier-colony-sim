@@ -32,7 +32,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   const formattedHour = `${Math.floor(engine.gameHour).toString().padStart(2, '0')}:00`;
 
   return (
-    <header className="h-14 bg-slate-900 border-b border-slate-800 px-4 flex items-center justify-between gap-4 select-none shrink-0 z-20">
+    <header className="min-h-14 py-1 sm:py-0 bg-slate-900 border-b border-slate-800 px-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 select-none shrink-0 z-20">
       {/* Zone 1: Colony Brand Title & Resources */}
       <div className="flex items-center gap-5">
         <div className="flex items-center gap-2">
@@ -111,7 +111,7 @@ export const TopBar: React.FC<TopBarProps> = ({
       </div>
 
       {/* Zone 3: Time, Temperature & Speed Controls */}
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap justify-end items-center gap-2 sm:gap-3">
         {/* Date, Time & Weather */}
         <div className="text-right text-xs">
           <div className="font-medium text-slate-200 flex items-center justify-end gap-1.5">
